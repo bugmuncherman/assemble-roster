@@ -52,7 +52,7 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .squad h3{font-size:19px}
 .mute{color:var(--mute);font-size:14px}
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
-.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;font-weight:600;color:var(--mute)}
+.seg button{flex:1;min-height:40px;padding:0 2px;font-size:15px;border:0;border-radius:9px;background:none;font-weight:600;color:var(--mute)}
 .seg button.on{background:var(--blue);color:#fff}
 .status{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center}
@@ -112,7 +112,8 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 .pl.lead{box-shadow:0 0 0 4px var(--yel)}
 .pl .ul{margin-top:10px;display:grid;gap:6px}
 .pl .ub{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;border:0;border-radius:10px;background:rgb(255 255 255/.14);color:#fff;padding:6px 12px;text-align:left;font-weight:600}
-.pl .ub.dn{background:rgb(0 0 0/.3);text-decoration:line-through;opacity:.75}
+.pl .ub:active{background:rgb(255 255 255/.3)}
+.pl .ub .x{font:700 13px "Chakra Petch",sans-serif;background:rgb(0 0 0/.25);border-radius:6px;padding:2px 7px;margin-left:6px}
 .pl select{background:rgb(255 255 255/.16);border:0;color:#fff;margin-top:8px}
 .pl select option{color:#000}
 .rbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
@@ -288,8 +289,8 @@ function home(){const list=S.squads.map(s=>{const t=totals(s),v=validate(s);retu
  ${list||`<div class="card" style="text-align:center;padding:28px"><h3 class="disp" style="font-size:20px">No squads yet</h3><p class="mute">Pick a scenario size, slot in your mobile suits, then build a 9-card Tactics deck. Everything is saved on this device.</p><button class="btn pri" data-act="new">Build your first squad</button></div>`}
  <p class="foot">Unofficial fan tool. Unit stats come from the community Gundam Assemble wiki and may contain errors — your printed card wins. Rules checked: squad size set by scenario, no repeated unit card unless Mass Produced, 9 unique Tactics with requirements met. Sets with no published stats yet (DX01 Zakus/Dom, EX03–EX05) can be added as your own cards from the unit picker.<br><br>Squads are saved on this device only. Use “Back up all” now and then, and paste the code into Import on a new phone or after reinstalling.</p></main>`}
 
-const T0=()=>({p:[{name:"Player 1",vp:0,sq:"",down:[]},{name:"Player 2",vp:0,sq:"",down:[]}],round:1,goal:0,log:[]});
-const T=Object.assign(T0(),store.get("ga_tracker",{}));
+const T0=()=>({p:[{name:"Player 1",vp:0,sq:"",kills:{}},{name:"Player 2",vp:0,sq:"",kills:{}}],round:1,goal:0,log:[]});
+const T=Object.assign(T0(),store.get("ga_tracker",{}));T.p.forEach(x=>{if(!x.kills||typeof x.kills!=="object")x.kills={};delete x.down});
 const saveT=()=>store.set("ga_tracker",T);
 function trackerView(){const lead=T.p[0].vp===T.p[1].vp?-1:T.p[0].vp>T.p[1].vp?0:1;
  const won=T.goal>0?T.p.findIndex(x=>x.vp>=T.goal):-1;
@@ -299,14 +300,14 @@ function trackerView(){const lead=T.p[0].vp===T.p[1].vp?-1:T.p[0].vp>T.p[1].vp?0
   <div class="sc"><button data-act="tvp" data-p="${i}" data-d="-5" aria-label="minus 5">−5</button><button data-act="tvp" data-p="${i}" data-d="-1" aria-label="minus 1">−1</button><b aria-live="polite">${pl.vp}</b><button data-act="tvp" data-p="${i}" data-d="1" aria-label="plus 1">+1</button><button data-act="tvp" data-p="${i}" data-d="5" aria-label="plus 5">+5</button></div>
   <div class="qk">${[2,3,4].map(n=>`<button data-act="tvp" data-p="${i}" data-d="${n}">+${n}</button>`).join("")}</div>
   <select data-tsq="${i}" aria-label="${esc(pl.name)}'s squad"><option value="">Squad: none (manual scoring)</option>${S.squads.map(x=>`<option value="${x.id}" ${x.id===pl.sq?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
-  ${us.length?`<div class="ul">${us.map((u,k)=>u?`<button class="ub ${pl.down.includes(k)?"dn":""}" data-act="tdown" data-p="${i}" data-k="${k}"><span>${esc(u.name)} <span style="font-weight:400;opacity:.8">· ${esc(u.title)}</span></span><span>${pl.down.includes(k)?"Defeated":"+"+u.vp+" VP to "+esc(T.p[1-i].name)}</span></button>`:"").join("")}</div>`:""}
+  ${us.length?`<div class="mute" style="color:rgb(255 255 255/.85);margin-top:10px;font-size:14px">Tap a unit each time it's defeated. It scores for ${esc(T.p[1-i].name)} and respawns.</div><div class="ul">${us.map((u,k)=>u?`<button class="ub" data-act="tdown" data-p="${i}" data-k="${k}" aria-label="${esc(u.name)} defeated, give ${u.vp} VP to ${esc(T.p[1-i].name)}"><span>${esc(u.name)} <span style="font-weight:400;opacity:.8">· ${esc(u.title)}</span></span><span>+${u.vp} VP${pl.kills[k]?`<span class="x">×${pl.kills[k]}</span>`:""}</span></button>`:"").join("")}</div>`:""}
   </section>`};
  return`<header class="top"><button class="back" data-act="home">‹ Squads</button><h1>Score tracker</h1><p>Victory Points for two players</p></header><main>
  ${won>-1?`<div class="win">${esc(T.p[won].name)} reached ${T.goal} VP</div>`:""}
  <div class="rbar card"><button class="btn sm" data-act="tround" data-d="-1" aria-label="Previous round">−</button><b>Round ${T.round}</b><button class="btn sm" data-act="tround" data-d="1" aria-label="Next round">+</button></div>
  ${panel(0)}${panel(1)}
  <div class="card"><div class="row" style="justify-content:space-between"><h3 class="disp" style="font-size:18px">History</h3><div class="row"><button class="btn sm" data-act="tundo" ${T.log.length?"":"disabled"}>Undo last</button><button class="btn sm red" data-act="treset">New game</button></div></div>
- ${T.log.length?`<div style="margin-top:8px">${T.log.slice(-8).reverse().map(l=>`<div class="tac" style="padding:6px 0"><span class="nm" style="font-weight:500">R${l.r} · ${esc(T.p[l.p].name)} ${l.d>0?"+":""}${l.d} VP${l.why?` <span class="rq">· ${esc(l.why)}</span>`:""}</span></div>`).join("")}</div>`:'<p class="mute">Tap a squad\'s units as they fall to score their VP for the other player, or use the buttons for objectives and anything else.</p>'}
+ ${T.log.length?`<div style="margin-top:8px">${T.log.slice(-8).reverse().map(l=>`<div class="tac" style="padding:6px 0"><span class="nm" style="font-weight:500">R${l.r} · ${esc(T.p[l.p].name)} ${l.d>0?"+":""}${l.d} VP${l.why?` <span class="rq">· ${esc(l.why)}</span>`:""}</span></div>`).join("")}</div>`:'<p class="mute">Tap a unit each time it’s defeated to score its VP for the other player, or use the buttons for objectives and anything else.</p>'}
  <label class="f" for="tgoal">End the game at (VP, optional)</label><input type="number" id="tgoal" inputmode="numeric" min="0" value="${T.goal||""}" placeholder="No target"></div></main>`}
 function resetSheet(){return`<div class="grab"></div><h2>Start a new game?</h2><p class="mute">Scores, round and history reset. Player names and squads stay.</p><div class="row"><button class="btn red" data-act="tresetyes">Reset</button><button class="btn" data-act="close">Cancel</button></div>`}
 function installHint(){let sa=false;try{sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){}
@@ -319,8 +320,8 @@ function squadView(){const s=sq(),t=totals(s),v=validate(s);
  const stat=(b,l,c="")=>`<div class="stat ${c}"><b>${b}</b><span>${l}</span></div>`;
  return`<header class="top"><button class="back" data-act="home">‹ Squads</button><h1>${esc(s.name)}</h1><p>${s.size} vs ${s.size}${s.carrier?" with Carrier":""} · <button class="ren" data-act="rename">✎ Rename</button></p></header><main>
  <div class="status">${stat(`${t.n}/${s.size}`,"Units",t.n===s.size?"good":"")}${stat(`${s.tactics.length}/9`,"Tactics",s.tactics.length===9?"good":"")}${stat(t.vp,"VP at stake")}${stat(v.e.length?"✗":"✓","Legal",v.e.length?"badc":"good")}</div>
- <div class="seg" role="tablist">${["units","tactics","review","setup"].map(k=>`<button class="${S.tab===k?"on":""}" data-act="tab" data-k="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join("")}</div>
- <div style="margin-top:14px">${({units:tabUnits,tactics:tabTactics,review:tabReview,setup:tabSetup})[S.tab](s,v,t)}</div></main>`}
+ <div class="seg" role="tablist">${["units","tactics","deck","review","setup"].map(k=>`<button class="${S.tab===k?"on":""}" data-act="tab" data-k="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join("")}</div>
+ <div style="margin-top:14px">${({units:tabUnits,tactics:tabTactics,deck:tabDeck,review:tabReview,setup:tabSetup})[S.tab](s,v,t)}</div></main>`}
 
 function tabUnits(s){const us=s.units.map(U).filter(Boolean);const suits=us.filter(u=>!u.cv),cv=us.find(u=>u.cv);
  const rm=u=>`<button class="btn sm" data-act="info" data-id="${esc(u.id)}" aria-label="Details">Card</button><button class="btn sm red" data-act="rm" data-id="${esc(u.id)}" aria-label="Remove">✕</button>`;
@@ -348,6 +349,17 @@ function tabReview(s,v,t){const us=s.units.map(U).filter(Boolean);
  <p class="mute" style="margin:0">VP at stake is what your opponent scores by defeating your whole squad.</p></div>
  <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><h3 class="disp" style="font-size:18px">Share</h3><div class="row"><button class="btn sm" data-act="copy" data-k="text">Copy list</button><button class="btn sm pri" data-act="copy" data-k="code">Copy share code</button></div></div><pre id="listtxt">${esc(listText(s))}</pre><div id="copied" class="mute" aria-live="polite"></div></div>`}
 
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function dk(s){if(!s.dk||!Array.isArray(s.dk.deck))s.dk={deck:[],hand:[],used:[],started:false,extra:false};return s.dk}
+function tabDeck(s){const d=dk(s);
+ if(!d.started)return`<div class="card" style="text-align:center;padding:24px"><h3 class="disp" style="font-size:22px">Ready to play</h3><p class="mute">Shuffles your ${s.tactics.length} Tactics cards and draws your opening hand of 3.${s.tactics.length<9?" Your deck has fewer than 9 cards, which is fine for practice.":""}</p><button class="btn pri" data-act="dstart" ${s.tactics.length?"":"disabled"}>Shuffle &amp; draw 3</button></div>`;
+ const card=(t,where)=>{const c=TC[t];return`<div class="tac"><button class="nm tbtn" data-act="tinfo" data-t="${esc(t)}">${esc(t)} <span class="rq">· ${esc(c?c[0].split(" ·")[0]:"Tactics")}</span><div class="tx">${esc(c?c[1]:"")}</div></button>${where==="hand"?`<button class="btn sm pri" data-act="dplay" data-t="${esc(t)}">Play</button>`:`<button class="btn sm" data-act="dback" data-t="${esc(t)}">To hand</button>`}</div>`};
+ return`<div class="status" style="grid-template-columns:repeat(3,minmax(0,1fr));position:static;padding-top:0"><div class="stat"><b>${d.deck.length}</b><span>In deck</span></div><div class="stat good"><b>${d.hand.length}</b><span>In hand</span></div><div class="stat"><b>${d.used.length}</b><span>Played</span></div></div>
+ <div class="row" style="margin-bottom:12px"><button class="btn pri" data-act="ddraw" data-n="1" ${d.deck.length?"":"disabled"}>Draw 1</button><button class="btn" data-act="ddraw" data-n="3" data-x="1" ${d.deck.length&&!d.extra?"":"disabled"}>${d.extra?"End-of-Phase-1 draw used":"Draw 3 (end of Phase 1)"}</button></div>
+ <div class="card"><h3 class="disp" style="font-size:18px">Hand · ${d.hand.length}</h3>${d.hand.map(t=>card(t,"hand")).join("")||'<p class="mute">No cards in hand.</p>'}</div>
+ ${d.used.length?`<div class="card" style="margin-top:12px"><h3 class="disp" style="font-size:18px">Played</h3>${d.used.slice().reverse().map(t=>card(t,"used")).join("")}</div>`:""}
+ <p class="mute" style="margin-top:12px">Setup: draw 3. Once, at the end of the first Phase, you may draw 3 more. Use Draw 1 for card effects.</p>
+ <div class="row"><button class="btn" data-act="dshuf" ${d.used.length?"":"disabled"}>Shuffle played cards into deck</button><button class="btn red" data-act="dreset">Restart deck</button></div>`}
 function tabSetup(s){return`<div class="card"><label class="f" for="nm">Squad name</label><input type="text" id="nm" value="${esc(s.name)}">
  <label class="f">Scenario size (units per side)</label><div class="seg">${[3,5].map(n=>`<button class="${s.size===n?"on":""}" data-act="size" data-n="${n}">${n} units</button>`).join("")}<button class="${[3,5].includes(s.size)?"":"on"}" data-act="size" data-n="custom">Other</button></div>
  ${[3,5].includes(s.size)?"":`<label class="f" for="csize">Units allowed</label><input type="number" id="csize" min="1" max="12" value="${s.size}">`}
@@ -390,7 +402,8 @@ function customSheet(){const f=(id,l,t="text",v="")=>`<label class="f" for="${id
  <label class="row" style="min-height:44px"><input type="checkbox" id="c_cv" ${S.slot==="cv"?"checked":""} style="width:22px;height:22px"> Carrier</label>
  <div id="c_err" class="mute"></div><button class="btn pri" data-act="savecustom" style="width:100%;margin-top:10px">Save card</button>`}
 
-function tacSheet(t){const s=sq();const c=TC[t];const[st,txt]=reqStatus(t,s);const inD=s.tactics.includes(t);
+function tacSheet(t){const s=sq();if(S.tab==="deck"&&s.dk&&s.dk.started){const c=TC[t];const inH=s.dk.hand.includes(t);
+ return`<div class="grab"></div><div class="row" style="justify-content:space-between;align-items:flex-start"><h2>${esc(t)}</h2><button class="btn sm" data-act="close">Close</button></div><div class="chips" style="margin:8px 0 12px"><span class="chip">${esc(c?c[0]:"Tactics")}</span></div><div class="wpn" style="font-size:17px">${c?esc(c[1]):"Check the printed card."}</div>${inH?`<button class="btn pri" data-act="dplay" data-t="${esc(t)}" style="margin-top:12px">Play card</button>`:""}`}const c=TC[t];const[st,txt]=reqStatus(t,s);const inD=s.tactics.includes(t);
  return`<div class="grab"></div><div class="row" style="justify-content:space-between;align-items:flex-start"><h2>${esc(t)}</h2><button class="btn sm" data-act="close">Close</button></div>
  <div class="chips" style="margin:8px 0 12px"><span class="chip">${esc(c?c[0]:"Tactics")}</span><span class="tag ${st}" style="align-self:center">${esc(txt)}</span></div>
  <div class="wpn" style="font-size:17px">${c?esc(c[1]):"The wiki page for this card couldn't be loaded, so its text isn't in the app yet. Check the printed card."}</div>
@@ -419,6 +432,12 @@ app.addEventListener("click",ev=>{const el=ev.target.closest("[data-act]");if(!e
  case"create":{const v=document.getElementById("sqname").value.trim();newSquad();const ns=sq();if(v)ns.name=v;ns.size=S.newSize||3;save();S.sheet=null;window.scrollTo(0,0)}break;
  case"rename":S.sheet={t:"name",isNew:false};render();keepFocus("sqname");return;
  case"dorename":{const v=document.getElementById("sqname").value.trim();if(!v){document.getElementById("nmerr").textContent="Enter a name.";return}s.name=v;save();S.sheet=null}break;
+ case"dstart":{const d=dk(s);d.deck=shuffle(s.tactics);d.hand=d.deck.splice(0,3);d.used=[];d.started=true;d.extra=false;save()}break;
+ case"ddraw":{const d=dk(s);const n=+el.dataset.n;d.hand.push(...d.deck.splice(0,n));if(el.dataset.x)d.extra=true;save()}break;
+ case"dplay":{const d=dk(s),i=d.hand.indexOf(el.dataset.t);if(i>-1){d.hand.splice(i,1);d.used.push(el.dataset.t);save()}if(S.sheet)S.sheet=null}break;
+ case"dback":{const d=dk(s),i=d.used.indexOf(el.dataset.t);if(i>-1){d.used.splice(i,1);d.hand.push(el.dataset.t);save()}}break;
+ case"dshuf":{const d=dk(s);d.deck=shuffle(d.deck.concat(d.used));d.used=[];save()}break;
+ case"dreset":s.dk=null;save();break;
  case"tinfo":S.sheet={t:"tac",t2:el.dataset.t};break;
  case"open":S.cur=el.dataset.id;S.tab="units";window.scrollTo(0,0);break;
  case"home":S.cur=null;S.view=null;break;
@@ -426,12 +445,11 @@ app.addEventListener("click",ev=>{const el=ev.target.closest("[data-act]");if(!e
  case"tvp":{const i=+el.dataset.p,d=+el.dataset.d;T.p[i].vp=Math.max(0,T.p[i].vp+d);T.log.push({p:i,d,r:T.round,why:""});saveT()}break;
  case"tround":T.round=Math.max(1,T.round+(+el.dataset.d));saveT();break;
  case"tdown":{const i=+el.dataset.p,k=+el.dataset.k,pl=T.p[i],q=S.squads.find(x=>x.id===pl.sq),u=q&&U(q.units[k]);if(!u)break;
-  const on=pl.down.includes(k);const o=1-i,d=on?-u.vp:u.vp;
-  if(on)pl.down=pl.down.filter(x=>x!==k);else pl.down.push(k);
-  T.p[o].vp=Math.max(0,T.p[o].vp+d);T.log.push({p:o,d,r:T.round,why:(on?"Undo: ":"Defeated ")+u.name,dn:[i,k,!on]});saveT()}break;
- case"tundo":{const l=T.log.pop();if(l){T.p[l.p].vp=Math.max(0,T.p[l.p].vp-l.d);if(l.dn){const pl=T.p[l.dn[0]];if(l.dn[2])pl.down=pl.down.filter(x=>x!==l.dn[1]);else pl.down.push(l.dn[1])}saveT()}}break;
+  const o=1-i;pl.kills[k]=(pl.kills[k]||0)+1;
+  T.p[o].vp+=u.vp;T.log.push({p:o,d:u.vp,r:T.round,why:"Defeated "+u.name,kk:[i,k]});saveT()}break;
+ case"tundo":{const l=T.log.pop();if(l){T.p[l.p].vp=Math.max(0,T.p[l.p].vp-l.d);if(l.kk){const pl=T.p[l.kk[0]];if(pl.kills[l.kk[1]]>1)pl.kills[l.kk[1]]--;else delete pl.kills[l.kk[1]]}saveT()}}break;
  case"treset":S.sheet={t:"treset"};break;
- case"tresetyes":T.p.forEach(x=>{x.vp=0;x.down=[]});T.round=1;T.log=[];saveT();S.sheet=null;break;
+ case"tresetyes":T.p.forEach(x=>{x.vp=0;x.kills={}});T.round=1;T.log=[];saveT();S.sheet=null;break;
  case"tab":S.tab=el.dataset.k;break;
  case"pick":S.slot=el.dataset.slot;S.q="";S.sheet={t:"pick"};break;
  case"filt":S.filter=el.dataset.k;break;
@@ -440,8 +458,8 @@ app.addEventListener("click",ev=>{const el=ev.target.closest("[data-act]");if(!e
  case"info":S.prev=S.sheet;S.sheet={t:"info",id:el.dataset.id};break;
  case"back":S.sheet=S.prev&&S.prev.t!=="info"?S.prev:null;break;
  case"close":case"scrim":S.sheet=null;break;
- case"tadd":if(s.tactics.length<9&&!s.tactics.includes(el.dataset.t)){s.tactics.push(el.dataset.t);save()}if(S.sheet&&S.sheet.t==="tac")S.sheet=null;break;
- case"trm":s.tactics=s.tactics.filter(t=>t!==el.dataset.t);save();if(S.sheet&&S.sheet.t==="tac")S.sheet=null;break;
+ case"tadd":if(s.tactics.length<9&&!s.tactics.includes(el.dataset.t)){s.tactics.push(el.dataset.t);s.dk=null;save()}if(S.sheet&&S.sheet.t==="tac")S.sheet=null;break;
+ case"trm":s.tactics=s.tactics.filter(t=>t!==el.dataset.t);s.dk=null;save();if(S.sheet&&S.sheet.t==="tac")S.sheet=null;break;
  case"size":if(el.dataset.n==="custom"){if([3,5].includes(s.size))s.size=4}else s.size=+el.dataset.n;save();break;
  case"dup":{const c=JSON.parse(JSON.stringify(s));c.id=uid();c.name=s.name+" copy";S.squads.unshift(c);S.cur=c.id;save()}break;
  case"del":S.sheet={t:"confirm"};break;
@@ -476,7 +494,7 @@ app.addEventListener("input",ev=>{const t=ev.target,s=sq();
  else if(t.id==="nm"){s.name=t.value||"Untitled squad";save();document.querySelector(".top h1").textContent=s.name}
  else if(t.id==="notes"){s.notes=t.value;save()}
  else if(t.id==="csize"){const n=parseInt(t.value);if(n>=1&&n<=12){s.size=n;save();const st=document.querySelector(".status");if(st){render();keepFocus("csize")}}}});
-app.addEventListener("change",ev=>{if(ev.target.dataset.tsq!==undefined){const pl=T.p[+ev.target.dataset.tsq];pl.sq=ev.target.value;pl.down=[];saveT();render();return}
+app.addEventListener("change",ev=>{if(ev.target.dataset.tsq!==undefined){const pl=T.p[+ev.target.dataset.tsq];pl.sq=ev.target.value;pl.kills={};saveT();render();return}
  if(ev.target.id==="tgoal"||ev.target.classList.contains("pn")){render();return}if(ev.target.id==="cv"){sq().carrier=ev.target.checked;save();render()}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="sqname"){const b=document.querySelector('[data-act=create],[data-act=dorename]');if(b)b.click();return}if(e.key==="Escape"&&S.sheet){S.sheet=null;render()}});
 render();
