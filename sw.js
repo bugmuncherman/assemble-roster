@@ -1,5 +1,5 @@
 // Bump VERSION whenever you upload a changed index.html so phones pick up the update.
-const VERSION = "assemble-roster-v3";
+const VERSION = "assemble-roster-v5";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
